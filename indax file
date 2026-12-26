@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#080d0a">
+
+<title>FAHIM SECRET CALCULATOR</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;
+
+ padding:20px;
+
+ background:#080d0a;
+
+ color:white;
+
+ font-family:Arial,sans-serif;
+
+}
+
+.app{max-width:420px;margin:auto}
+
+header{text-align:center;color:#4bea8a}
+
+.display{
+
+ background:#142019;
+
+ padding:25px;
+
+ border-radius:15px;
+
+ text-align:right;
+
+ font-size:35px;
+
+ margin:20px 0;
+
+ overflow-wrap:anywhere;
+
+}
+
+.keys{
+
+ display:grid;
+
+ grid-template-columns:repeat(4,1fr);
+
+ gap:10px;
+
+}
+
+button{
+
+ border:0;
+
+ border-radius:13px;
+
+ padding:20px 5px;
+
+ font-size:23px;
+
+ background:#1c2b21;
+
+ color:white;
+
+}
+
+.operator,.equal,.action{background:#14743b}
+
+.clear{background:#853b32}
+
+.vault{
+
+ display:none;
+
+ background:#142019;
+
+ padding:18px;
+
+ border-radius:18px;
+
+ margin-top:20px;
+
+}
+
+input,textarea{
+
+ width:100%;
+
+ padding:14px;
+
+ margin:8px 0;
+
+ background:#09120c;
+
+ color:white;
+
+ border:1px solid #42644b;
+
+ border-radius:10px;
+
+ font-size:16px;
+
+}
+
+textarea{height:120px}
+
+.action{font-size:15px;margin:5px;padding:13px}
+
+.note{
+
+ background:#203226;
+
+ padding:12px;
+
+ margin:10px 0;
+
+ border-radius:10px;
+
+ overflow-wrap:anywhere;
+
+}
+
+.note button{font-size:13px;padding:10px;margin:5px}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+<h2>FAHIM SECRET</h2>
+
+<small>SMART CALCULATOR</small>
+
+</header>
+
+<div class="display" id="screen">0</div>
+
+<div class="keys">
+
+<button class="clear" onclick="clearAll()">AC</button>
+
+<button onclick="back()">⌫</button>
+
+<button class="operator" onclick="add('/')">÷</button>
+
+<button class="operator" onclick="add('*')">×</button>
+
+<button onclick="add('7')">7</button>
+
+<button onclick="add('8')">8</button>
+
+<button onclick="add('9')">9</button>
+
+<button class="operator" onclick="add('-')">−</button>
+
+<button onclick="add('4')">4</button>
+
+<button onclick="add('3')">3</button>
+
+<button onclick="add('6')">6</button>
+
+<button class="operator" onclick="add('+')">+</button>
+
+<button onclick="add('1')">1</button>
+
+<button onclick="add('2')">2</button>
+
+<button onclick="add('5')">5</button>
+
+<button onclick="add('.')">.</button>
+
+<button onclick="add('0')" style="grid-column:span 2">0</button>
+
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<div class="vault" id="vault">
+
+<h2>🔐 SECRET FOLDER</h2>
+
+<input id="title" placeholder="নোটের নাম">
+
+<textarea id="content" placeholder="তোমার লেখা এখানে রাখো"></textarea>
+
+<button class="action" onclick="save()">Save Note</button>
+
+<button class="action" onclick="closeVault()">Close</button>
+
+<div id="notes"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let value="";
+
+let notes=JSON.parse(localStorage.getItem("fahimNotes")||"[]");
+
+let editing=-1;
+
+const screen=document.getElementById("screen");
+
+function show(){
+
+ screen.textContent=value||"0";
+
+}
+
+function add(x){
+
+ value+=x;
+
+ show();
+
+}
+
+function clearAll(){
+
+ value="";
+
+ show();
+
+}
+
+function back(){
+
+ value=value.slice(0,-1);
+
+ show();
+
+}
+
+function calculate(){
+
+ if(value==="4365"){
+
+  document.getElementById("vault").style.display="block";
+
+  render();
+
+  document.getElementById("vault").scrollIntoView({behavior:"smooth"});
+
+  value="";
+
+  show();
+
+  return;
+
+ }
+
+ try{
+
+  if(!/^[0-9+\-*/.() ]+$/.test(value))throw Error();
+
+  let result=Function('"use strict";return ('+value+')')();
+
+  if(!Number.isFinite(result))throw Error();
+
+  value=String(Number(result.toPrecision(12)));
+
+ }catch(e){
+
+  value="Error";
+
+ }
+
+ show();
+
+}
+
+function closeVault(){
+
+ document.getElementById("vault").style.display="none";
+
+ clearAll();
+
+}
+
+function save(){
+
+ let title=document.getElementById("title").value.trim();
+
+ let content=document.getElementById("content").value.trim();
+
+ if(!title||!content){
+
+  alert("নাম ও লেখা দিন");
+
+  return;
+
+ }
+
+ if(editing>=0){
+
+  notes[editing]={title,content};
+
+  editing=-1;
+
+ }else{
+
+  notes.push({title,content});
+
+ }
+
+ localStorage.setItem("fahimNotes",JSON.stringify(notes));
+
+ document.getElementById("title").value="";
+
+ document.getElementById("content").value="";
+
+ render();
+
+}
+
+function render(){
+
+ let area=document.getElementById("notes");
+
+ area.innerHTML="";
+
+ notes.forEach((n,i)=>{
+
+  let box=document.createElement("div");
+
+  box.className="note";
+
+  let h=document.createElement("b");
+
+  h.textContent=n.title;
+
+  let p=document.createElement("p");
+
+  p.textContent=n.content;
+
+  let edit=document.createElement("button");
+
+  edit.textContent="Edit";
+
+  edit.onclick=()=>{
+
+   editing=i;
+
+   document.getElementById("title").value=n.title;
+
+   document.getElementById("content").value=n.content;
+
+  };
+
+  let del=document.createElement("button");
+
+  del.textContent="Delete";
+
+  del.onclick=()=>{
+
+   if(confirm("Delete this note?")){
+
+    notes.splice(i,1);
+
+    localStorage.setItem("fahimNotes",JSON.stringify(notes));
+
+    render();
+
+   }
+
+  };
+
+  box.append(h,p,edit,del);
+
+  area.appendChild(box);
+
+ });
+
+}
+
+show();
+
+</script>
+
+</body>
+
+</html>
